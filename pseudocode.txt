@@ -1,0 +1,56 @@
+START
+ 
+DEFINE constants:
+    BASE_FEE = 18.50
+    TIER1_RATE = 0.08
+    TIER2_RATE = 0.12
+    TIER3_RATE = 0.16
+    TIER1_LIMIT = 500
+    TIER2_LIMIT = 1000
+    TAX_RATE = 0.055
+ 
+DISPLAY title banner
+ 
+REPEAT ASK for account number UNTIL not empty
+REPEAT ASK for customer name UNTIL not empty
+ 
+REPEAT
+    ASK for previous reading
+    IF not a number THEN show error
+    ELSE IF negative THEN show error
+UNTIL valid
+ 
+REPEAT
+    ASK for current reading
+    IF not a number THEN show error
+    ELSE IF negative THEN show error
+    ELSE IF current < previous THEN show error
+UNTIL valid
+ 
+units = current - previous
+ 
+IF units <= 500 THEN
+    tier1Units = units
+    tier2Units = 0
+    tier3Units = 0
+ELSE IF units <= 1000 THEN
+    tier1Units = 500
+    tier2Units = units - 500
+    tier3Units = 0
+ELSE
+    tier1Units = 500
+    tier2Units = 500
+    tier3Units = units - 1000
+END IF
+ 
+tier1Cost = tier1Units * TIER1_RATE
+tier2Cost = tier2Units * TIER2_RATE
+tier3Cost = tier3Units * TIER3_RATE
+subtotal = tier1Cost + tier2Cost + tier3Cost
+tax = subtotal * TAX_RATE
+total = BASE_FEE + subtotal + tax
+ 
+DISPLAY itemized invoice
+DISPLAY payment due message and thank you message
+ 
+END
